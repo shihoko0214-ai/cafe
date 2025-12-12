@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>関西カフェファインダー</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif;
+            background: linear-gradient(135deg, #f5f1ea 0%, #e8dfd3 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+/* ===== Floral Background Overlay (Soft + Elegant) ===== */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1200&q=60');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.10;  /* Subtle floral pattern */
+    pointer-events: none;
+    z-index: -1;
+}
+
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            position: relative;
+            text-align: center;
+            margin-bottom: 50px;
+            padding-top: 30px;
+        }
+
+        .lang-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .lang-toggle button {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid #d4a574;
+            background: #fff7ef;
+            color: #8b6f47;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .lang-toggle button:hover {
+            background: #d4a574;
+            color: #ffffff;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            color: #6b4423;
+            margin-bottom: 10px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            color: #8b6f47;
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            transition: transform 0.3s ease;
+        }
+
+        .question {
+            font-size: 1.5rem;
+            color: #6b4423;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 400;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .option-button {
+            background: linear-gradient(135deg, #d4a574 0%, #c9935e 100%);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 165, 116, 0.3);
+            font-weight: 500;
+        }
+
+        .option-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 165, 116, 0.4);
+        }
+
+        .option-button.selected {
+            background: linear-gradient(135deg, #6b4423 0%, #8b6f47 100%);
+            box-shadow: 0 6px 20px rgba(107, 68, 35, 0.4);
+        }
+
+        .category-section-title {
+            font-size: 1.1rem;
+            color: #8b6f47;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .category-button {
+            background: white;
+            border: 2px solid #e8dfd3;
+            padding: 18px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            color: #6b4423;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .category-button:hover {
+            border-color: #d4a574;
+            background: #faf8f5;
+            transform: translateY(-2px);
+        }
+
+        .category-button.selected {
+            background: linear-gradient(135deg, #d4a574 0%, #c9935e 100%);
+            color: white;
+            border-color: #c9935e;
+            box-shadow: 0 4px 15px rgba(212, 165, 116, 0.3);
+        }
+
+        .cafe-list {
+            display: grid;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .cafe-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            border-left: 4px solid #d4a574;
+        }
+
+        .cafe-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .cafe-name {
+            font-size: 1.4rem;
+            color: #6b4423;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .cafe-category {
+            display: inline-block;
+            background: linear-gradient(135deg, #d4a574 0%, #c9935e 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .cafe-features {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .cafe-link {
+            display: inline-block;
+            color: #d4a574;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 10px 25px;
+            border: 2px solid #d4a574;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .cafe-link:hover {
+            background: #d4a574;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .back-button {
+            background: transparent;
+            color: #8b6f47;
+            border: 2px solid #d4a574;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .back-button:hover {
+            background: #d4a574;
+            color: white;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #8b6f47;
+            padding: 40px;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            .question {
+                font-size: 1.2rem;
+            }
+
+            .option-button {
+                padding: 15px 30px;
+                font-size: 1rem;
+            }
+
+            .category-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    
+/* === HIGH VISIBILITY WHITE FLOWERS (Guaranteed to Show) === */
+
+.app-container {
+    position: relative;
+    z-index: 1; /* content above flowers */
+}
+
+.visible-flower {
+    position: fixed;
+    width: 200px;
+    height: 200px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0.55;   /* clearly visible but still elegant */
+    pointer-events: none;
+    z-index: 0;       /* flowers appear above background, below content */
+}
+
+/* White flower PNGs */
+
+.visible-flower.flower-1 {
+    top: 40px; left: 40px;
+    background-image: url('https://pngimg.com/uploads/flower/flower_PNG54731.png');
+}
+
+.visible-flower.flower-2 {
+    top: 80px; right: 70px;
+    background-image: url('https://pngimg.com/uploads/flower/flower_PNG54737.png');
+}
+
+.visible-flower.flower-3 {
+    top: 45%; left: 5%; transform: translateY(-50%);
+    background-image: url('https://pngimg.com/uploads/flower/flower_PNG54655.png');
+}
+
+.visible-flower.flower-4 {
+    top: 48%; right: 8%; transform: translateY(-50%);
+    background-image: url('https://pngimg.com/uploads/flower/flower_PNG54731.png');
+}
+
+.visible-flower.flower-5 {
+    bottom: 60px; left: 80px;
+    background-image: url('https://pngimg.com/uploads/flower/flower_PNG54737.png');
+}
+
+.visible-flower.flower-6 {
+    bottom: 50px; right: 100px;
+    background-image: url('https://pngimg.com/uploads/flower/flower_PNG54655.png');
+}
+
+</style>
+</head>
+<body>
+<div class="visible-flower flower-1"></div>
+<div class="visible-flower flower-2"></div>
+<div class="visible-flower flower-3"></div>
+<div class="visible-flower flower-4"></div>
+<div class="visible-flower flower-5"></div>
+<div class="visible-flower flower-6"></div>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const cafeData = [
+    {
+        "店名": "Cafe NoHo",
+        "URL": "https://tabelog.com/osaka/A2701/A270201/27131254/",
+        "特徴": "美容、コンセント、wifi、ペット連れ、開放感",
+        "カテゴリー": "勉強",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "デリカフェ・キッチン オオサカ ミドウ",
+        "URL": "https://tabelog.com/osaka/A2701/A270101/27003787/",
+        "特徴": "喫煙、席が多い、コスパ最強、ドリンクの種類多い、駅地か、人気店",
+        "カテゴリー": "コスパ",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "CHASHITSU time",
+        "URL": "https://tabelog.com/osaka/A2701/A270106/27073395/",
+        "特徴": "和、コンセント、wifi、読書好き、ゆったり",
+        "カテゴリー": "勉強",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "ブック アンド ベッド トウキョウ 心斎橋店",
+        "URL": "https://tabelog.com/osaka/A2701/A270201/27108519/",
+        "特徴": "シック、クール、居心地が良い、読書が好き、人気店",
+        "カテゴリー": "勉強",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "ROCKS Cafe",
+        "URL": "https://tabelog.com/osaka/A2701/A270201/27117972/",
+        "特徴": "コスパ最強、シック、落ち着いた空間、一人でも入りやすい、人気店",
+        "カテゴリー": "高級感",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "マヅラ",
+        "URL": "https://tabelog.com/osaka/A2701/A270101/27004819/",
+        "特徴": "コスパ最強、レトロ、宇宙、駅近、回転率良い",
+        "カテゴリー": "コスパ",
+        "待ち時間": "待つ"
+    },
+    {
+        "店名": "OURLOG COFFEE ROASTERS",
+        "URL": "https://tabelog.com/osaka/A2701/A270103/27128325/",
+        "特徴": "韓国っぽ、インスタ映え、人気、",
+        "カテゴリー": "インスタ映え",
+        "待ち時間": "待つ"
+    },
+    {
+        "店名": "tasogare coffee",
+        "URL": "https://tabelog.com/osaka/A2701/A270201/27143720/",
+        "特徴": "エジプト風、席数多め、ソファ席、ゆったり",
+        "カテゴリー": "世界観",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "woot",
+        "URL": "https://tabelog.com/osaka/A2701/A270206/27151642/",
+        "特徴": "テラス、ランチ、24時間営業、穴場",
+        "カテゴリー": "高級感",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "AUX BACCHANALES",
+        "URL": "https://tabelog.com/osaka/A2701/A270101/27072527/",
+        "特徴": "高級感、景色、テラス、ヨーロッパ風、駅近",
+        "カテゴリー": "高級感",
+        "待ち時間": "待つ"
+    },
+    {
+        "店名": "spectacle",
+        "URL": "https://tabelog.com/osaka/A2701/A270102/27102455/",
+        "特徴": "席数、景色、穴場",
+        "カテゴリー": "ゆったり",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "monoGram",
+        "URL": "https://tabelog.com/osaka/A2706/A270604/27127746/",
+        "特徴": "茶色、ガーリー、穴場、写真スポット、駅から歩く",
+        "カテゴリー": "インスタ映え",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "Salon de Amanto 天人",
+        "URL": "https://tabelog.com/osaka/A2701/A270101/27030507/",
+        "特徴": "ジブリっぽ、インスタ映え、隠れ家、落ち着く、静か、人気店",
+        "カテゴリー": "インスタ映え",
+        "待ち時間": "待つ"
+    },
+    {
+        "店名": "喫茶ルージュ",
+        "URL": "https://tabelog.com/osaka/A2701/A270206/27152038/",
+        "特徴": "昭和レトロ、甘党、世界観",
+        "カテゴリー": "世界観",
+        "待ち時間": "待つ"
+    },
+    {
+        "店名": "ロカンダ",
+        "URL": "https://tabelog.com/osaka/A2701/A270101/27068333/",
+        "特徴": "高級感、推し活、景色、パンケーキ、営業時間が長い",
+        "カテゴリー": "高級感",
+        "待ち時間": "待つ"
+    },
+    {
+        "店名": "café andante",
+        "URL": "https://tabelog.com/kyoto/A2601/A260403/26000313/",
+        "特徴": "世界観、ゆったり、ピアノの音色が心地よい、インスタ映え",
+        "カテゴリー": "世界観",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "温",
+        "URL": "https://tabelog.com/kyoto/A2601/A260201/26040439/",
+        "特徴": "高級感、落ち着いた空間",
+        "カテゴリー": "高級感",
+        "待ち時間": "待つ"
+    },
+    {
+        "店名": "光線",
+        "URL": "https://tabelog.com/hyogo/A2801/A280109/28022024/",
+        "特徴": "ゆったり、コスパ、レトロ",
+        "カテゴリー": "コスパ",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "しゃろー",
+        "URL": "https://tabelog.com/hyogo/A2801/A280109/28014261/",
+        "特徴": "世界観、リラックマ、レトロ",
+        "カテゴリー": "世界観",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "梅田珈琲館YC",
+        "URL": "https://tabelog.com/osaka/A2701/A270101/27001946/",
+        "特徴": "レトロ、人気店、インスタ映え",
+        "カテゴリー": "インスタ映え",
+        "待ち時間": "待つ"
+    },
+    {
+        "店名": "ルカアイボリー",
+        "URL": "https://tabelog.com/hyogo/A2801/A280109/28019845/",
+        "特徴": "レトロ、人気店、インスタ映え、コスパ、駅近",
+        "カテゴリー": "コスパ",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "コーヒの店 アキラ",
+        "URL": "https://tabelog.com/hyogo/A2801/A280109/28019003/",
+        "特徴": "レトロ、パンケーキ、コスパ",
+        "カテゴリー": "コスパ",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "WINS　wine&Icecream",
+        "URL": "https://tabelog.com/osaka/A2701/A270101/27147020/",
+        "特徴": "インスタ映え、アイスの種類豊富",
+        "カテゴリー": "インスタ映え",
+        "待ち時間": "待つ"
+    },
+    {
+        "店名": "neel",
+        "URL": "https://tabelog.com/osaka/A2701/A270101/27135847/",
+        "特徴": "大きなクレープ、人気店、",
+        "カテゴリー": "インスタ映え",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "coffee shop WARARA",
+        "URL": "https://tabelog.com/osaka/A2701/A270101/27084055/",
+        "特徴": "パンケーキ、ランチ、満足感、穴場、テラス、開放感",
+        "カテゴリー": "ゆったり",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "NOON+CAFÉ",
+        "URL": "https://tabelog.com/osaka/A2701/A270101/27060169/",
+        "特徴": "アフォガードがおすすめ、穴場、落ち着いた空間",
+        "カテゴリー": "ゆったり",
+        "待ち時間": "待つ"
+    },
+    {
+        "店名": "KAYA café",
+        "URL": "https://tabelog.com/osaka/A2701/A270101/27070039/",
+        "特徴": "ゆったり、穴場、一人でも入りやすい",
+        "カテゴリー": "ゆったり",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "Okaffe ROASTING PARK",
+        "URL": "https://tabelog.com/kyoto/A2601/A260101/26037165/",
+        "特徴": "テラス、★のアンバターサンドが人気、落ち着く空間",
+        "カテゴリー": "インスタ映え",
+        "待ち時間": "待たない"
+    },
+    {
+        "店名": "ドレミ",
+        "URL": "https://tabelog.com/osaka/A2701/A270206/27038436/",
+        "特徴": "プリンアラモードが人気、ドリンクの種類豊富、レトロ",
+        "カテゴリー": "インスタ映え",
+        "待ち時間": "待つ"
+    },
+    {
+        "店名": "プランタン 天満",
+        "URL": "https://tabelog.com/osaka/A2701/A270103/27012749/",
+        "特徴": "レトロ、穴場、駅近",
+        "カテゴリー": "コスパ",
+        "待ち時間": "待たない"
+    }
+];
+
+
+
+        
+        const featureTranslations = {
+            "Cafe NoHo": "Beauty-conscious cafe with outlets, Wi-Fi, pet-friendly and an open, airy atmosphere.",
+            "デリカフェ・キッチン オオサカ ミドウ": "Casual deli cafe with smoking seats, many tables, great value, a wide drink menu and convenient station access.",
+            "CHASHITSU time": "Japanese-style cafe with outlets, Wi-Fi and a calm space perfect for reading and studying.",
+            "ブック アンド ベッド トウキョウ 心斎橋店": "Chic, cool book-themed hostel cafe with cozy seats, ideal for book lovers.",
+            "ROCKS Cafe": "Great value, chic and calm space where even solo guests can easily relax; a popular spot.",
+            "マヅラ": "Legendary retro kissaten with spacey vibes, great value, near the station and fast turnover.",
+            "OURLOG COFFEE ROASTERS": "Korean-style, Instagrammable specialty coffee shop that is very popular.",
+            "tasogare coffee": "Egyptian-inspired interior with plenty of seats and sofas, great for relaxing.",
+            "woot": "Terrace seating, lunch menu, open 24 hours and a bit of a hidden gem.",
+            "AUX BACCHANALES": "European-style cafe with a luxurious feel, view, terrace seating and station access.",
+            "spectacle": "Cafe with many seats, nice view and a hidden-gem atmosphere.",
+            "monoGram": "Warm brown and girly interior, photogenic hidden spot a short walk from the station.",
+            "Salon de Amanto 天人": "Ghibli-like, Instagrammable hideaway with a calm, quiet atmosphere; very popular.",
+            "喫茶ルージュ": "Showa-retro kissaten with a unique worldview, perfect for sweet lovers.",
+            "ロカンダ": "Luxurious cafe great for oshi activities, with a view, pancakes and long opening hours.",
+            "café andante": "Dreamy cafe with a unique world, relaxed atmosphere and pleasant piano music; also photogenic.",
+            "温": "Calm cafe with a luxurious atmosphere.",
+            "光線": "Relaxed, retro cafe with great value.",
+            "しゃろー": "Retro cafe with a cute Rilakkuma-themed worldview.",
+            "梅田珈琲館YC": "Retro, popular cafe with Instagrammable drinks and interior.",
+            "ルカアイボリー": "Retro and popular, Instagrammable cafe with good value and close to the station.",
+            "コーヒの店 アキラ": "Retro kissaten known for pancakes and good value coffee.",
+            "WINS　wine&Icecream": "Instagrammable shop with many kinds of ice cream.",
+            "neel": "Popular cafe famous for its extra-large crepes.",
+            "coffee shop WARARA": "Cafe with pancakes, lunch menu, satisfying portions and terrace seats with an open feel.",
+            "NOON+CAFÉ": "Cozy hidden cafe where the affogato is especially recommended.",
+            "KAYA café": "Relaxed hidden cafe where solo guests also feel comfortable.",
+            "Okaffe ROASTING PARK": "Cafe with terrace seating and a popular an-butter sandwich, in a calming space.",
+            "ドレミ": "Retro kissaten famous for its pudding à la mode and wide variety of drinks.",
+            "プランタン 天満": "Retro hidden coffee shop close to the station."
+};
+const extraCategoryConfigs = [
+            { id: 'study', label: '勉強したい' },
+            { id: 'station', label: '駅近がいい' },
+            { id: 'relax', label: 'ゆったり過ごしたい' },
+            { id: 'cost', label: 'コスパがいい' }
+        ];
+
+        function getExtraCategoryIdByLabel(label) {
+            const found = extraCategoryConfigs.find(c => c.label === label);
+            return found ? found.id : null;
+        }
+
+        function CafeFinderApp() {
+            const [step, setStep] = useState(1);
+            const [waitPreference, setWaitPreference] = useState(null);
+            const [selectedCategory, setSelectedCategory] = useState(null);
+            const [lang, setLang] = useState('ja');
+
+            const handleWaitPreference = (preference) => {
+                setWaitPreference(preference);
+                setStep(2);
+                setSelectedCategory(null);
+            };
+
+            const handleCategorySelect = (category) => {
+                setSelectedCategory(category);
+                setStep(3);
+            };
+
+            const handleBack = () => {
+                if (step === 3) {
+                    setStep(2);
+                    setSelectedCategory(null);
+                } else if (step === 2) {
+                    setStep(1);
+                    setWaitPreference(null);
+                }
+            };
+
+            const getAvailableCategories = () => {
+                if (!waitPreference) return [];
+                const baseCategories = [...new Set(
+                    cafeData
+                        .filter(cafe => cafe.待ち時間 === waitPreference)
+                        .map(cafe => cafe.カテゴリー)
+                )].sort();
+
+                const extraLabels = extraCategoryConfigs.map(c => c.label);
+                return [...baseCategories, ...extraLabels];
+            };
+
+            const matchExtraCategory = (cafe, extraId) => {
+                const features = cafe.特徴 || '';
+                switch (extraId) {
+                    case 'study':
+                        return (
+                            cafe.カテゴリー === '勉強' ||
+                            /コンセント|wifi|Wi-Fi|読書|作業/.test(features)
+                        );
+                    case 'station':
+                        return /駅近|駅地か|駅チカ/.test(features);
+                    case 'relax':
+                        return (
+                            cafe.カテゴリー === 'ゆったり' ||
+                            /ゆったり|落ち着く|静か|ソファ/.test(features)
+                        );
+                    case 'cost':
+                        return /コスパ|コスパ最強|安い/.test(features);
+                    default:
+                        return false;
+                }
+            };
+
+            
+            const translateCategoryLabel = (label) => {
+                if (lang === 'ja') return label;
+                switch (label) {
+                    case 'インスタ映え':
+                        return 'Instagrammable';
+                    case 'コスパ':
+                        return 'Good value';
+                    case '高級感':
+                        return 'Premium';
+                    case '世界観':
+                        return 'Themed';
+                    case 'ゆったり':
+                        return 'Relaxing';
+                    case '勉強':
+                        return 'Study-friendly';
+                    case '勉強したい':
+                        return 'Want to study';
+                    case '駅近がいい':
+                        return 'Close to station';
+                    case 'ゆったり過ごしたい':
+                        return 'Relaxing time';
+                    case 'コスパがいい':
+                        return 'Good value';
+                    default:
+                        return label;
+                }
+            };
+
+const getFilteredCafes = () => {
+                if (!waitPreference || !selectedCategory) return [];
+
+                const extraId = getExtraCategoryIdByLabel(selectedCategory);
+                return cafeData.filter(cafe => {
+                    if (cafe.待ち時間 !== waitPreference) return false;
+
+                    if (extraId) {
+                        return matchExtraCategory(cafe, extraId);
+                    }
+
+                    return cafe.カテゴリー === selectedCategory;
+                });
+            };
+
+            const isExtraLabel = (label) => {
+                return extraCategoryConfigs.some(c => c.label === label);
+            };
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <div className="lang-toggle">
+                            <button onClick={() => setLang(lang === 'ja' ? 'en' : 'ja')}>
+                                {lang === 'ja' ? 'EN' : 'JP'}
+                            </button>
+                        </div>
+                        <h1>{lang === 'ja' ? '関西カフェファインダー' : 'Kansai Cafe Finder'}</h1>
+                        <p>{lang === 'ja' ? 'あなたにぴったりのカフェを見つけましょう' : 'Find a cafe that matches your mood.'}</p>
+                    </div>
+
+
+                    {step === 1 && (
+                        <div className="card fade-in">
+                            <div className="question">
+                                {lang === 'ja' ? '並んでも入りたいですか？' : 'Would you wait in line?'}
+                            </div>
+                            <div className="button-group">
+                                <button
+                                    className="option-button"
+                                    onClick={() => handleWaitPreference('待つ')}
+                                >
+                                    {lang === 'ja' ? '並んでも入りたい' : 'Yes, I would wait'}
+                                </button>
+                                <button
+                                    className="option-button"
+                                    onClick={() => handleWaitPreference('待たない')}
+                                >
+                                    {lang === 'ja' ? '並びたくない' : 'No, I prefer no wait'}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {step === 2 && (
+                        <div className="fade-in">
+                            <button className="back-button" onClick={handleBack}>
+                                {lang === 'ja' ? '← 戻る' : '← Back'}
+                            </button>
+                            <div className="card">
+                                <div className="question">{lang === 'ja' ? 'どんなカフェがいいですか？' : 'What kind of cafe do you prefer?'}</div>
+
+                                <div className="category-section">
+                                    <div className="category-section-title">
+                                        {lang === 'ja' ? '雰囲気で選ぶ' : 'Choose by atmosphere'}
+                                    </div>
+                                    <div className="category-grid">
+                                        {getAvailableCategories()
+                                            .filter(cat => !isExtraLabel(cat) && cat !== 'コスパ')
+                                            .map(category => (
+                                                <button
+                                                    key={category}
+                                                    className={
+                                                        "category-button" +
+                                                        (selectedCategory === category ? " selected" : "")
+                                                    }
+                                                    onClick={() => handleCategorySelect(category)}
+                                                >
+                                                    {translateCategoryLabel(category)}
+                                                </button>
+                                            ))}
+                                    </div>
+                                </div>
+
+                                <div className="category-section" style={{ marginTop: "30px" }}>
+                                    <div className="category-section-title">
+                                        {lang === 'ja' ? '利用目的で選ぶ' : 'Choose by purpose'}
+                                    </div>
+                                    <div className="category-grid">
+                                        {extraCategoryConfigs.map(extra => (
+                                            <button
+                                                key={extra.id}
+                                                className={
+                                                    "category-button" +
+                                                    (selectedCategory === extra.label ? " selected" : "")
+                                                }
+                                                onClick={() => handleCategorySelect(extra.label)}
+                                            >
+                                                {translateCategoryLabel(extra.label)}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {step === 3 && (
+                        <div className="fade-in">
+                            <button className="back-button" onClick={handleBack}>
+                                {lang === 'ja' ? '← カテゴリー選択に戻る' : '← Back to categories'}
+                            </button>
+                            <div className="card">
+                                <div className="question">
+                                    「{selectedCategory}」に合うカフェ
+                                </div>
+                                <div className="cafe-list">
+                                    {getFilteredCafes().length > 0 ? (
+                                        getFilteredCafes().map((cafe, index) => (
+                                            <div key={index} className="cafe-card">
+                                                <div className="cafe-name">{cafe.店名}</div>
+                                                <div className="cafe-category">
+                                                    {translateCategoryLabel(cafe.カテゴリー)}
+                                                </div>
+                                                <div className="cafe-features">
+                                                    {lang === 'ja'
+                                                        ? cafe.特徴
+                                                        : (featureTranslations[cafe.店名] || cafe.特徴)}
+                                                </div>
+                                                <a
+                                                    href={cafe.URL}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="cafe-link"
+                                                >
+                                                    {lang === 'ja' ? '詳細を見る →' : 'View details →'}
+                                                </a>
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <div className="no-results">
+                                            {lang === 'ja'
+                                                ? '該当するカフェが見つかりませんでした'
+                                                : 'No cafes match your filters.'}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<CafeFinderApp />);
+    </script>
+</body>
+</html>
